@@ -1,0 +1,549 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+/* فونت‌های خودمیزبان (فایل‌ها در public/fonts؛ راهنما: public/fonts/README.txt). اگر فایل نباشد، فونت سیستم (Tahoma) جایگزین می‌شود. */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn.woff2') format('woff2'), url('/fonts/Vazirmatn.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lalezar';
+  src: url('/fonts/Lalezar.woff2') format('woff2'), url('/fonts/Lalezar.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Vazirmatn', Tahoma, system-ui, sans-serif;
+  --font-display: 'Lalezar', 'Vazirmatn', Tahoma, sans-serif;
+  --font-mono: 'Vazirmatn', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  --color-cocoa: var(--cocoa);
+  --color-cream: var(--cream);
+  --color-peach: var(--peach);
+  --color-candy: var(--candy);
+  --color-mint: var(--mint);
+  --color-butter: var(--butter);
+  --color-caramel: var(--caramel);
+  --color-chocolate: var(--chocolate);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-wiggle: wiggle 3s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50% { transform: translateY(-14px) rotate(var(--r, 0deg)); }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+}
+
+:root {
+  color-scheme: light;
+  /* تم گرم کرمی / شکلاتی */
+  --cocoa: #3a2115;      /* شکلات تلخ — متن و دکمه‌های اصلی */
+  --chocolate: #5a3422;  /* شکلات شیری */
+  --caramel: #b8743a;    /* کارامل — تأکید */
+  --cream: #fbf4e8;      /* کرم — پس‌زمینه */
+  --peach: #e8c39e;      /* کارامل روشن */
+  --candy: #d9a28c;      /* رز خاکی */
+  --mint: #cdd5ae;       /* پسته‌ای ملایم (وضعیت موفق) */
+  --butter: #f0d69b;     /* کره‌ای */
+
+  --background: #fbf4e8;
+  --foreground: #3a2115;
+  --card: #fffdf9;
+  --card-foreground: #3a2115;
+  --popover: #fffdf9;
+  --popover-foreground: #3a2115;
+  --primary: #3a2115;
+  --primary-foreground: #fbf4e8;
+  --secondary: #f3e3cc;
+  --secondary-foreground: #3a2115;
+  --muted: #f4e8d6;
+  --muted-foreground: #6c4f3f; /* کنتراست ≥ ۶:۱ روی کرم */
+  --accent: #f0d69b;
+  --accent-foreground: #3a2115;
+  --destructive: #b3341f;
+  --border: #e6d3ba;
+  --input: #e6d3ba;
+  --ring: #a9693f;
+  --radius: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    /* فارسی به ارتفاع خط بیشتری نیاز دارد */
+    line-height: 1.85;
+    font-feature-settings: 'kern', 'liga';
+    text-rendering: optimizeLegibility;
+    /* dvh: نوار آدرس موبایل ارتفاع صفحه را نمی‌شکند */
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+
+/* ارتفاع‌های dvh با جایگزین vh: مرورگر بدون پشتیبانی dvh (Chrome < 108، Safari < 15.4) خط دوم را نادیده می‌گیرد و خط اول می‌ماند */
+@utility h-app {
+  height: 100vh;
+  height: 100dvh;
+}
+@utility min-h-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+@utility h-stage {
+  height: min(40vh, 350px);
+  height: min(40dvh, 350px);
+}
+
+@layer utilities {
+  /* ارقام مبلغ: JetBrains Mono + ارقام هم‌عرض؛ جهت LTR تا «1,560,000» در متن RTL به‌هم نریزد */
+  .money {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    letter-spacing: -0.01em;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .glass {
+    background: rgb(255 250 240 / 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  @media (max-width: 1023px) {
+    .glass {
+      background: rgb(255 250 240 / 0.95);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+  .soft-shadow {
+    box-shadow: 0 20px 40px -18px rgb(58 33 21 / 0.30), 0 4px 10px -4px rgb(58 33 21 / 0.10);
+  }
+  /* فیلدهای LTR (موبایل، کد) در فرم RTL: متن راست‌چین بماند */
+  .field-ltr {
+    direction: ltr;
+    text-align: end;
+  }
+  /* تیتر سفید روی گرادیان کرم/قهوه‌ای: کنتراست مستقیم قابل اتکا نیست؛ کانتور شکلاتی خوانایی را تضمین می‌کند
+     (سفید ↔ شکلاتی ≈ ۱۳:۱) */
+  .text-outline {
+    -webkit-text-stroke: 0.05em var(--cocoa);
+    paint-order: stroke fill;
+    text-shadow: 0 6px 0 rgb(58 33 21 / 0.18);
+  }
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== استودیوی بازی‌گونهٔ کیک ===== */
+@layer utilities {
+  .animate-pop { animation: pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .animate-bump { animation: bump 0.5s ease-out; }
+  .animate-rise { animation: rise 0.9s ease-out forwards; }
+  .burst-dot { position: absolute; inset-inline-start: 50%; top: 50%; width: 7px; height: 7px; border-radius: 9999px; pointer-events: none; animation: burst 0.7s ease-out forwards; }
+}
+@keyframes pop { 0% { transform: scale(0.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.035) rotate(-0.6deg); } 100% { transform: scale(1); } }
+@keyframes rise { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+@keyframes burst { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop, .animate-bump, .animate-rise, .burst-dot { animation: none !important; }
+}
+
+/* ───────── هیرو سه‌بعدی ───────── */
+@layer utilities {
+  /* حروف سه‌بعدی: سطح سفید با کانتور شکلاتی + ضخامت کارامل (واحد em ⇒ در هر اندازه یکسان) */
+  .text-extrude {
+    color: #fff;
+    -webkit-text-stroke: 0.04em var(--cocoa);
+    paint-order: stroke fill;
+    text-shadow:
+      0 0.018em 0 #c98a4b,
+      0 0.036em 0 #bd7f43,
+      0 0.054em 0 #b17539,
+      0 0.072em 0 #a56b32,
+      0 0.09em 0 #99612c,
+      0 0.108em 0 #8d5826,
+      0 0.126em 0 #815021,
+      0 0.144em 0 #75481d,
+      0 0.22em 0.14em rgb(58 33 21 / 0.35);
+  }
+  .hero-sunburst {
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 255 255 / 0.24) 0deg 7deg, transparent 7deg 15deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent 74%);
+    mask-image: radial-gradient(closest-side, #000 18%, transparent 74%);
+    /* چرخش دائمی یک لایهٔ بزرگِ ماسک‌دار هر فریم را دوباره می‌کشید و روی گوشی‌های ضعیف کندی ایجاد می‌کرد */
+  }
+}
+@keyframes hero-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title {
+    transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -8px), 0) rotateY(calc(var(--px, 0) * 5deg)) rotateX(calc(var(--py, 0) * -4deg));
+    transition: transform 0.25s ease-out;
+    will-change: transform;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-sunburst { animation: none; }
+}
+
+/* ───────── محیط سه‌بعدی سایت + بهینه‌سازی موبایل ───────── */
+html, body {
+  overflow-x: clip; /* عناصر تزئینی هیرو هرگز اسکرول افقی نسازند */
+}
+button, a, [role='button'], summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* iOS با فونت کمتر از ۱۶px هنگام فوکوس صفحه را زوم می‌کند. شرط فقط به عرض (≤۷۶۷) نبود؛
+   آیپد (۷۶۸px به بالا) هم زوم می‌کرد، پس بر پایهٔ «نشانگر لمسی» است. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([data-keep-size]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@layer utilities {
+  /* عنوان بخش‌ها روی کرم: حروف برجستهٔ شکلاتی با ضخامت کره‌ای/کارامل */
+  .text-3d {
+    text-shadow:
+      0 0.025em 0 #f0d69b,
+      0 0.05em 0 #e8c98a,
+      0 0.075em 0 #dfb97b,
+      0 0.1em 0 #d9a28c,
+      0 0.16em 0.1em rgb(58 33 21 / 0.28);
+  }
+  /* دکمهٔ سه‌بعدی (لبهٔ ضخیم + فشرده‌شدن هنگام لمس) */
+  .btn-3d {
+    box-shadow: 0 4px 0 rgb(0 0 0 / 0.28), 0 12px 20px -8px rgb(58 33 21 / 0.5);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, translate 0.2s ease;
+  }
+  .btn-3d:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.28), 0 4px 8px -4px rgb(58 33 21 / 0.4);
+  }
+  /* کارت کج‌شونده با درخشش نور (useTilt) */
+  .tilt-3d {
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease-out, translate 0.3s ease;
+  }
+  .tilt-3d::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.55), transparent 55%);
+    mix-blend-mode: soft-light;
+  }
+  .tilt-3d:hover::after { opacity: 1; }
+  .tilt-pop { transform: translateZ(34px); }
+}
+@media (hover: none) {
+  .tilt-3d:active { transform: perspective(900px) scale(0.985); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt-3d, .tilt-pop { transform: none !important; }
+}
+
+/* استودیوی کیک: روی موبایل صحنهٔ سه‌بعدی بالای صفحه چسبیده است؛ اسکرول به «ماموریت» باید زیر آن بنشیند */
+@media (max-width: 1023px) {
+  .studio-quest {
+    scroll-margin-top: calc(4.75rem + min(40vh, 350px) + 0.75rem); /* جایگزین برای مرورگر بدون dvh */
+    scroll-margin-top: calc(4.75rem + min(40dvh, 350px) + 0.75rem);
+  }
+}
+
+/* ───────── ورود / ثبت‌نام ───────── */
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+.animate-shake { animation: shake 0.5s ease-in-out; }
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -24px, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--cx), 360px, 0) rotate(var(--cr)); opacity: 0; }
+}
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall var(--cd) cubic-bezier(0.2, 0.7, 0.4, 1) var(--cdl) forwards;
+}
+@keyframes card-shine {
+  0% { background-position: 160% 0; }
+  100% { background-position: -60% 0; }
+}
+.card-shine {
+  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.26) 46%, transparent 60%);
+  background-size: 260% 100%;
+  animation: card-shine 5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake, .confetti-piece, .card-shine { animation: none !important; }
+}
+
+/* ───────── لودینگ کیک‌مانند (components/shayesteh/cake-loader.tsx) ───────── */
+@keyframes cl-drop {
+  0%, 8% { transform: translateY(-46px); opacity: 0; }
+  22% { transform: translateY(3px); opacity: 1; }
+  30% { transform: translateY(-2px); }
+  38%, 86% { transform: translateY(0); opacity: 1; }
+  96%, 100% { transform: translateY(0); opacity: 0; }
+}
+@keyframes cl-flame {
+  0%, 100% { transform: scale(1, 1) rotate(-2deg); }
+  50% { transform: scale(0.88, 1.12) rotate(3deg); }
+}
+@keyframes cl-fall {
+  0% { transform: translateY(-6px) rotate(0deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(70px) rotate(240deg); opacity: 0; }
+}
+.cake-loader .cl-tier,
+.cake-loader .cl-cherry,
+.cake-loader .cl-candle { transform-box: fill-box; transform-origin: 50% 100%; animation: cl-drop 2.6s cubic-bezier(0.3, 0.8, 0.4, 1) infinite; opacity: 0; }
+.cake-loader .cl-t1 { animation-delay: 0s; }
+.cake-loader .cl-t2 { animation-delay: 0.25s; }
+.cake-loader .cl-t3 { animation-delay: 0.5s; }
+.cake-loader .cl-cherry { animation-delay: 0.75s; }
+.cake-loader .cl-candle { animation-delay: 0.95s; }
+.cake-loader .cl-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: cl-flame 0.5s ease-in-out infinite; }
+.cake-loader .cl-s { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cl-fall 2.6s ease-in infinite; }
+.cake-loader .cl-s1 { animation-delay: 0.9s; }
+.cake-loader .cl-s2 { animation-delay: 1.1s; }
+.cake-loader .cl-s3 { animation-delay: 1.3s; }
+.cake-loader .cl-s4 { animation-delay: 1.5s; }
+@media (prefers-reduced-motion: reduce) {
+  .cake-loader .cl-tier, .cake-loader .cl-cherry, .cake-loader .cl-candle { animation: none !important; opacity: 1 !important; }
+  .cake-loader .cl-flame { animation: none !important; }
+  .cake-loader .cl-s { display: none; }
+}
+
+/* ───────── اسپلش ورود (components/shayesteh/splash-loader.tsx) ───────── */
+.splash {
+  --p: 0;
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+  background: radial-gradient(ellipse at 50% 38%, #fff6e4 0%, var(--cream) 55%, #efd9b8 100%);
+  clip-path: circle(150% at 50% 42%);
+  transition: clip-path 0.95s cubic-bezier(0.7, 0, 0.2, 1) 0.3s;
+  overflow: hidden;
+}
+.splash.splash-done { clip-path: circle(0% at 50% 42%); }
+/* بدون جاوااسکریپت یا وقتی در همین نشست دیده شده، اصلاً نمایش داده نشود */
+.no-splash .splash { display: none; }
+.splash-glow {
+  position: absolute; width: 130vmin; height: 130vmin; left: 50%; top: 42%; translate: -50% -50%;
+  background: radial-gradient(circle, rgb(232 195 158 / 0.55), transparent 62%);
+  animation: sp-breathe 3.2s ease-in-out infinite;
+}
+@keyframes sp-breathe { 0%, 100% { scale: 0.92; opacity: 0.7; } 50% { scale: 1.06; opacity: 1; } }
+.splash-stage { position: relative; width: min(58vw, 15rem); }
+.splash-cake { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 18px rgb(58 33 21 / 0.18)); }
+
+/* هر قطعه: t از ۰ تا ۱ بر پایهٔ --p و بازهٔ [--a, --b] */
+.sp-pop, .sp-draw, .sp-flame {
+  --t: clamp(0, calc((var(--p) - var(--a, 0)) / (var(--b, 1) - var(--a, 0))), 1);
+}
+.sp-pop {
+  opacity: min(1, calc(var(--t) * 3));
+  transform: translateY(calc((1 - var(--t)) * -90px)) scaleY(calc(0.82 + var(--t) * 0.18));
+  transform-box: fill-box; transform-origin: 50% 100%;
+}
+.sp-draw { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--t)); }
+.sp-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: sp-flick 0.45s ease-in-out infinite; }
+@keyframes sp-flick { 0%, 100% { transform: scale(1, 1) rotate(-3deg); } 50% { transform: scale(0.88, 1.14) rotate(4deg); } }
+
+/* نام برند با پرشدن از پایین */
+.splash-word {
+  margin-top: 0.4rem; font-size: clamp(3rem, 14vw, 5.5rem); line-height: 1.25;
+  background: linear-gradient(to top, var(--cocoa) calc(var(--p) * 100%), rgb(58 33 21 / 0.14) calc(var(--p) * 100%));
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.splash-sub { font-size: 0.8rem; color: var(--muted-foreground); letter-spacing: 0.02em; }
+.splash-bar { margin-top: 0.9rem; width: min(60vw, 15rem); height: 8px; border-radius: 9999px; background: rgb(58 33 21 / 0.12); overflow: hidden; }
+.splash-bar span {
+  display: block; height: 100%; border-radius: inherit; transform-origin: 100% 50%; /* RTL: از راست پر می‌شود */
+  transform: scaleX(var(--p));
+  background: repeating-linear-gradient(-45deg, var(--caramel) 0 10px, #d99a5b 10px 20px);
+  background-size: 28px 28px; animation: sp-stripes 0.7s linear infinite;
+}
+@keyframes sp-stripes { to { background-position: 28px 0; } }
+.splash-pct { font-size: 0.85rem; font-weight: 700; color: var(--cocoa); direction: rtl; }
+
+/* کانفتی پایان */
+.splash-confetti { position: absolute; inset: 0; pointer-events: none; }
+.splash-confetti i {
+  position: absolute; left: 50%; top: 38%; width: 8px; height: 14px; border-radius: 3px; opacity: 0;
+}
+.splash-done .splash-confetti i { animation: sp-confetti 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+@keyframes sp-confetti {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(0.6); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 60px)) rotate(var(--r)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash, .splash-glow, .sp-flame, .splash-bar span, .splash-confetti i { animation: none !important; transition: none !important; }
+  .splash-confetti { display: none; }
+}
+
+/* گردونه شانس: چرخش خودِ محتواست و با کلیک کاربر شروع می‌شود؛ قاعدهٔ سراسری «کاهش حرکت» نباید آن را به ۰٫۰۱ms برساند.
+   (برای کاربرِ کاهش حرکت، مدت را کوتاه‌تر از طرف کامپوننت می‌گذاریم.) */
+@media (prefers-reduced-motion: reduce) {
+  .wheel-spin { transition-duration: var(--wheel-ms, 2200ms) !important; }
+}
+
+/* ───────── گردونه و قرعه‌کشی زنده (components/shayesteh/lucky-hub.tsx) ───────── */
+@keyframes bulb-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+.wheel-bulb { animation: bulb-blink 1.4s steps(1, end) infinite; }
+.wheel-bulb.b { animation-delay: 0.7s; }
+.wheel-fast .wheel-bulb { animation-duration: 0.35s; }
+.wheel-fast .wheel-bulb.b { animation-delay: 0.175s; }
+@keyframes hub-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(246 195 107 / 0.65), 0 6px 14px rgb(58 33 21 / 0.35); }
+  50% { box-shadow: 0 0 0 14px rgb(246 195 107 / 0), 0 6px 14px rgb(58 33 21 / 0.35); }
+}
+.wheel-hub-idle { animation: hub-pulse 2s ease-out infinite; }
+@keyframes wheel-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+.wheel-idle { animation: wheel-sway 4.5s ease-in-out infinite; }
+@keyframes pop-in {
+  0% { transform: scale(0.6) translateY(20px); opacity: 0; }
+  65% { transform: scale(1.06) translateY(0); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop-in { animation: pop-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes fade-up { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.fade-up { animation: fade-up 0.4s ease-out both; }
+@keyframes winner-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(246 195 107 / 0.55), 0 12px 30px rgb(58 33 21 / 0.18); }
+  50% { box-shadow: 0 0 0 16px rgb(246 195 107 / 0), 0 12px 30px rgb(58 33 21 / 0.18); }
+}
+.winner-glow { animation: winner-glow 1.8s ease-out infinite; }
+@keyframes reel-tick { 0% { transform: translateY(-14px); opacity: 0.2; } 100% { transform: none; opacity: 1; } }
+.reel-tick { animation: reel-tick 0.085s linear both; }
+@keyframes live-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+.live-dot { animation: live-dot 1.2s ease-in-out infinite; }
+.ring-progress { transition: stroke-dashoffset 0.25s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .wheel-bulb, .wheel-hub-idle, .wheel-idle, .pop-in, .fade-up, .winner-glow, .reel-tick, .live-dot { animation: none !important; }
+}
+
+/* ===== ویترین کیک‌ها: ردیف افقی (cake-vitrine.tsx) ===== */
+.cake-track {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: 1rem;
+  cursor: grab;
+}
+/* هنگام کشیدن با ماوس: snap و smooth خاموش تا کشیدن بی‌لرزش باشد؛ با رها کردن، snap کارت را نرم جا می‌اندازد */
+.cake-track[data-dragging='true'] {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  cursor: grabbing;
+  user-select: none;
+}
+.cake-track[data-dragging='true'] .cake-card { pointer-events: none; }
+.cake-card {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+  will-change: transform;
+}
+.cake-img { transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes cake-card-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.cake-card-in { animation: cake-card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (hover: hover) and (pointer: fine) {
+  .cake-card:hover {
+    transform: translateY(-8px);
+    background-color: rgb(255 255 255 / 0.85);
+    box-shadow: 0 26px 40px -18px rgb(120 72 30 / 0.45), 0 8px 14px -8px rgb(120 72 30 / 0.25);
+  }
+  .cake-card:hover .cake-img { transform: scale(1.06); }
+}
+/* روی لمس: فقط حالت فشردن ملایم */
+@media (hover: none) {
+  .cake-card:active { transform: scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cake-track { scroll-behavior: auto; }
+  .cake-card, .cake-img { transition: none; }
+  .cake-card:hover, .cake-card:hover .cake-img { transform: none; }
+  .cake-card-in { animation: none; }
+}
